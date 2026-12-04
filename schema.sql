@@ -1,17 +1,29 @@
--- Couche STOCKAGE – script de création de la base TechStock.
--- Exécuté par database.initialiser_base() : la base se recrée toute seule.
--- TODO (étape 5) : écrire les deux tables à partir du dictionnaire de données
--- (support, section 3.5). N'oubliez aucune contrainte : PRIMARY KEY, NOT NULL,
--- UNIQUE, CHECK, DEFAULT, REFERENCES.
+﻿PRAGMA foreign_keys = ON;
 
-PRAGMA foreign_keys = ON;
+DROP TABLE IF EXISTS ventes;
+DROP TABLE IF EXISTS produits;
 
-CREATE TABLE IF NOT EXISTS produits (
-    id INTEGER PRIMARY KEY AUTOINCREMENT
-    -- TODO : reference, nom, categorie, prix, quantite, seuil_alerte, fournisseur
+CREATE TABLE produits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reference TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL CHECK (length(trim(nom)) > 0),
+    categorie TEXT NOT NULL CHECK (length(trim(categorie)) > 0),
+    prix REAL NOT NULL CHECK (prix > 0),
+    quantite INTEGER NOT NULL DEFAULT 0 CHECK (quantite >= 0),
+    seuil_alerte INTEGER NOT NULL DEFAULT 5 CHECK (seuil_alerte >= 0),
+    fournisseur TEXT NOT NULL DEFAULT 'Inconnu'
 );
 
-CREATE TABLE IF NOT EXISTS ventes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT
-    -- TODO : produit_id (clé étrangère), date_vente, quantite, prix_unitaire
+CREATE TABLE ventes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    produit_id INTEGER NOT NULL,
+    date_vente TEXT NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire REAL NOT NULL CHECK (prix_unitaire > 0),
+    FOREIGN KEY (produit_id) REFERENCES produits(id)
+        ON DELETE RESTRICT
 );
+
+CREATE INDEX idx_produits_reference ON produits(reference);
+CREATE INDEX idx_produits_categorie ON produits(categorie);
+CREATE INDEX idx_ventes_produit ON ventes(produit_id);
